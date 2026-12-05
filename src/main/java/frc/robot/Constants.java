@@ -44,7 +44,8 @@ public class Constants {
       // Final Robot Constants
       // 11.875 for 29" side (front)
       // 12.375 for 30" side (side)
-      public static final SwerveModuleLocations Robot2025SwerveLocations = new SwerveModuleLocations(
+      //+x forward, +y left,
+      public static final SwerveModuleLocations Robot2026SwerveLocations = new SwerveModuleLocations(
         11.875  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
         12.375  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
         11.875   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
@@ -59,7 +60,7 @@ public class Constants {
   
       
       
-      public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2025SwerveLocations;
+      public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2026SwerveLocations;
 
       public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98
       public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution
