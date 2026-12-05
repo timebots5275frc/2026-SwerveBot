@@ -6,7 +6,7 @@ package frc.robot;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 
-
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.XboxController;
@@ -22,7 +22,7 @@ import frc.robot.Constants.PigeonConstants;
 import frc.robot.Commands.Drive.SwerveDrive.SwerveDriveCommand;
 
 import frc.robot.Subsystems.Drive.Swerve.SwerveDriveSubsystem;
-
+import frc.robot.Subsystems.GlobalPose.SwerveGlobalRobotPoseEstimatorSubsystem;
 import frc.robot.Subsystems.Input.Input;
 import frc.robot.Subsystems.Vision.VisionSubsystem;
 
@@ -49,6 +49,8 @@ public class RobotContainer {
   GenericHID buttonBoard;
   Input input;
 
+  SwerveGlobalRobotPoseEstimatorSubsystem swerveGlobalRobotPoseEstimatorSubsystem;
+
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer(SendableChooser<Command> autonChooser) {
     SmartDashboard.putData(autonChooser);
@@ -66,7 +68,7 @@ public class RobotContainer {
     
     visionSubsystem = new VisionSubsystem(gyro);
     
-
+    swerveGlobalRobotPoseEstimatorSubsystem = new SwerveGlobalRobotPoseEstimatorSubsystem(visionSubsystem, gyro, swerveDriveSubsystem.getKinematics(), () -> swerveDriveSubsystem.getModulePositions());
     
     // Configure the trigger bindings
     configureBindings();

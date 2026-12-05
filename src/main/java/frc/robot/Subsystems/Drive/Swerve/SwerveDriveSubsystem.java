@@ -173,7 +173,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    *
    * @return a new array with each module's driven distance and steering angle
    */
-  private SwerveModulePosition[] getModulePositions() {
+  public SwerveModulePosition[] getModulePositions() {
     return new SwerveModulePosition[] {
         leftFrontSwerveModule.getPosition(),
         rightFrontSwerveModule.getPosition(),
@@ -266,6 +266,11 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    */
   public static Trajectory generateTrajectory(TrajectoryConfig config, List<Pose2d> list) {
     return TrajectoryGenerator.generateTrajectory(list, config);
+  }
+
+
+  public SwerveDriveKinematics getKinematics() {
+    return kinematics;
   }
   //#endregion
 }
