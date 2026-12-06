@@ -62,8 +62,8 @@ public class Constants {
       
       public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2026SwerveLocations;
 
-      public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98
-      public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution
+      public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98 //TODO: measure wheel radius
+      public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution 
       public static final double MAX_DRIVE_SPEED = 5.5; // meters/second
       public static final double MAX_STEER_RATE = .5; // rotations/second of a wheel for steer.
       public static final double MAX_TWIST_RATE = .6 * 2.0 * Math.PI; // radians/second of the robot rotation.
@@ -72,7 +72,7 @@ public class Constants {
 
       public static final int PIGEON_2_ID = 9; 
 
-      public static final double DRIVE_GEAR_RATIO = 1.0/5.9;//.169;
+      public static final double DRIVE_GEAR_RATIO = 1.0/5.9;//.169; //TODO: measure gear ratio
       public static final double STEER_GEAR_RATIO = .05333333333;
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
@@ -91,9 +91,13 @@ public class Constants {
        */
       public static final boolean STEER_MOTOR_INVERTED = true;
 
+      public static final double mpsPerRpm = DRIVE_GEAR_RATIO * WHEEL_CIRCUMFERENCE / 60.0;
+      public static final double kV_rpm = 0 * mpsPerRpm;  // V per RPM
+      public static final double kA_rpm = 0 * mpsPerRpm; // V per RPM/s
+
       //PIDS
-      public static PID STEER_PID = new PID(0.0004,0,0.0001,0,0.0001);
-      public static PID DRIVE_PID = new PID(0.0003,0.0000001,0.005,0,0.0002);
+      public static PID STEER_PID = new PID(0.0004,0,0.0001,0.0001);//dont use only use PD and maybe some ks
+      public static PID DRIVE_PID = new PID(0.0003,0.0000001,0.005,0,kV_rpm,kA_rpm,0);//dont use I
 
        
       //LEFT FRONT

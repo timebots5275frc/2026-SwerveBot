@@ -5,6 +5,8 @@ package frc.robot.Subsystems.Drive.Swerve;
 // the WPILib BSD license file in the root directory of this project.
 
 import java.util.List;
+
+
 import com.ctre.phoenix6.hardware.Pigeon2;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -22,8 +24,14 @@ import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.math.trajectory.TrajectoryGenerator;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.SwerveDriveConstants;
+
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 
 import frc.robot.CustomTypes.Math.Vector2;
 
@@ -51,6 +59,33 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   private final SwerveModule rightFrontSwerveModule = new SwerveModule(SwerveDriveConstants.RIGHT_FRONT_DRIVE_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_ENCODER_ID, "RF");
   private final SwerveModule rightRearSwerveModule  = new SwerveModule(SwerveDriveConstants.RIGHT_REAR_DRIVE_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_ENCODER_ID,  "RR");
   private final SwerveModule leftRearSwerveModule   = new SwerveModule(SwerveDriveConstants.LEFT_REAR_DRIVE_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_ENCODER_ID,   "LR");
+
+
+  //SYSID -- for drive only; not for steer. use PID and maybe some ks for steer so kA and kV are not needed for steer
+  private final SysIdRoutine driveSysId = new SysIdRoutine(
+    new SysIdRoutine.Config(
+        null,           // ramp rate: 1 V/s
+        Volts.of(4),    // dynamic step voltage
+        null),          // timeout: 10 s
+    new SysIdRoutine.Mechanism(
+        volts -> {
+          double v = volts.in(Volts);
+          leftFrontSwerveModule.holdSteerAtZero();
+          rightFrontSwerveModule.holdSteerAtZero();
+          rightRearSwerveModule.holdSteerAtZero();
+          leftRearSwerveModule.holdSteerAtZero();
+          leftFrontSwerveModule.setDriveVoltage(v);
+          rightFrontSwerveModule.setDriveVoltage(v);
+          rightRearSwerveModule.setDriveVoltage(v);
+          leftRearSwerveModule.setDriveVoltage(v);
+        },
+        log -> {
+          logModule(log, "drive-lf", leftFrontSwerveModule);
+          logModule(log, "drive-rf", rightFrontSwerveModule);
+          logModule(log, "drive-rr", rightRearSwerveModule);
+          logModule(log, "drive-lr", leftRearSwerveModule);
+        },
+        this));
 
   // Gyro: provides the robot heading (yaw)
   Pigeon2 pigeon2Gyro;
@@ -273,4 +308,16 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     return kinematics;
   }
   //#endregion
+
+  //#region SysID 
+  private static void logModule(edu.wpi.first.wpilibj.sysid.SysIdRoutineLog log, String name, SwerveModule m) {
+    log.motor(name)
+      .voltage(Volts.of(m.getDriveAppliedVoltage()))
+      .linearPosition(Meters.of(m.getPosition().distanceMeters))
+      .linearVelocity(MetersPerSecond.of(m.getState().speedMetersPerSecond));
+  }
+
+  public Command driveSysIdQuasistatic(SysIdRoutine.Direction dir) { return driveSysId.quasistatic(dir); }
+  public Command driveSysIdDynamic(SysIdRoutine.Direction dir)     { return driveSysId.dynamic(dir); }
+
 }

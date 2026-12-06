@@ -6,6 +6,7 @@ package frc.robot;
 
 import au.grapplerobotics.CanBridge;
 import edu.wpi.first.cameraserver.CameraServer;
+import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -65,6 +66,7 @@ public class Robot extends TimedRobot {
   @Override public void robotInit()
   {
     CameraServer.startAutomaticCapture();
+    DataLogManager.start();
   }
   /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
   @Override

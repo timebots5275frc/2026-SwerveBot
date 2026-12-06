@@ -10,6 +10,7 @@ import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.CANcoder;
 
 import frc.robot.Constants.SwerveDriveConstants;
@@ -54,6 +55,7 @@ public class SwerveModule {
     private SparkClosedLoopController driveMotorController;
 
     // ------------------------------------------------------------------ Setup
+
 
     /**
      * @param driveMotorData motor configuration (ID, limits, PID) for the drive motor
@@ -202,4 +204,27 @@ public class SwerveModule {
     public SparkMax getSteerMotor() {
         return steerMotor;
     }
+
+
+    //#region sysId-only methods
+
+    /**
+     * SysId only: open-loop voltage to the drive motor. Negated so that a POSITIVE voltage
+     * moves the wheel forward, matching getPosition()/getState(), which already negate
+     * for the gearing.
+     */
+    public void setDriveVoltage(double volts) {
+        driveMotor.setVoltage(-volts);
+    }
+
+    /** SysId only: hold the wheel straight ahead using the normal steer position loop. */
+    public void holdSteerAtZero() {
+        steerMotorPositionController.setSetpoint(0, SparkMax.ControlType.kPosition);
+    }
+
+    /** SysId only: voltage actually applied to the drive motor, sign-corrected like setDriveVoltage(). */
+    public double getDriveAppliedVoltage() {
+        return -driveMotor.getAppliedOutput() * driveMotor.getBusVoltage();
+    }
+    //#endregion    
 }

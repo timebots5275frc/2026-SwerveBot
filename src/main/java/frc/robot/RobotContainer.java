@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.InputConstants;
 import frc.robot.Constants.PigeonConstants;
 import frc.robot.Commands.Drive.SwerveDrive.SwerveDriveCommand;
@@ -37,7 +38,6 @@ public class RobotContainer {
 
 
 
-  SwerveDriveSubsystem swerveDrive;
   VisionSubsystem visionSubsystem;
   SwerveDriveSubsystem swerveDriveSubsystem;
 
@@ -91,7 +91,7 @@ public class RobotContainer {
     //SWERVE DRIVE
     swerveDriveSubsystem.setDefaultCommand(new SwerveDriveCommand(swerveDriveSubsystem, input));
     new JoystickButton(buttonBoard,0).toggleOnTrue(Commands.runOnce(() -> input.toggleFieldRelative())); //toggle field relative driving
-
+    //TODO:setButtons
     //XBOX Controller Buttons 
     new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> input.incrementControllerTranslationSpeed()));
     new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> input.decrementControllerTranslationSpeed()));
@@ -101,6 +101,11 @@ public class RobotContainer {
     //VISION Buttons
     new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(true)));
     new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(false)));
+
+    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
 
   }
 
