@@ -102,10 +102,12 @@ public class RobotContainer {
     new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(true)));
     new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(false)));
 
-    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
-    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
-    new JoystickButton(xboxController, 0).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
+
+    //SysID buttons
+    new JoystickButton(xboxController, XboxController.Button.kA.value).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(xboxController, XboxController.Button.kB.value).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    new JoystickButton(xboxController, XboxController.Button.kY.value).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(xboxController, XboxController.Button.kX.value).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
 
   }
 

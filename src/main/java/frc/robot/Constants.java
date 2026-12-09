@@ -44,7 +44,7 @@ public class Constants {
       // Final Robot Constants
       // 11.875 for 29" side (front)
       // 12.375 for 30" side (side)
-      //+x forward, +y left,
+      //+x forward, +y left,  //TODO:find measurements
       public static final SwerveModuleLocations Robot2026SwerveLocations = new SwerveModuleLocations(
         11.875  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
         12.375  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
@@ -55,10 +55,6 @@ public class Constants {
         -11.875  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
         11.375  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
       ); 
-      // in case the autofill doesnt show, the can ids go as follows.
-      // L/R F/B D/S M for left/right front/back drive/steer motor. it goes in order of lf,rf,lr,rr with drive first 
-  
-      
       
       public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2026SwerveLocations;
 

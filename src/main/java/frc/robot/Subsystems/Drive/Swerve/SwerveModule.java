@@ -39,7 +39,7 @@ public class SwerveModule {
 
     // ------------------------------------------------------------------ Hardware
 
-    public SparkFlex driveMotor;
+    public SparkMax driveMotor;
     private SparkMax steerMotor;
     private CANcoder steerAngleEncoder; // absolute wheel angle, in rotations
 
@@ -70,7 +70,7 @@ public class SwerveModule {
         steerAngleEncoder = new CANcoder(steerEncoderId);
 
         // Drive motor + its onboard closed-loop controller
-        var drive = Helpers.InstantiateFlex(driveMotorData);
+        var drive = Helpers.InstantiateMax(driveMotorData);
         driveMotor = drive.getMotor();
         driveMotorController = drive.getMotorController();
 
@@ -198,7 +198,7 @@ public class SwerveModule {
     }
 
     //#region Getters
-    public SparkFlex getDriveMotor() {
+    public SparkMax getDriveMotor() {
         return driveMotor;
     }
     public SparkMax getSteerMotor() {
