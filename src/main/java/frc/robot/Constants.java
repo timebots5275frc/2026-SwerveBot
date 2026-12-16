@@ -15,10 +15,10 @@ public class Constants {
       */
     public static final class ButtonConstants{
 
-        public static final int QUASI_FORWARD = 2;
-        public static final int QUASI_REVERSE = 3;
-        public static final int DYNAMIC_FORWARD = 5;
-        public static final int DYNAMIC_REVERSE = 6;
+        public static final int QUASI_FORWARD = 3;
+        public static final int QUASI_REVERSE = 4;
+        public static final int DYNAMIC_FORWARD = 6;
+        public static final int DYNAMIC_REVERSE = 7;
 
         public static final int TOGGLE_FIELD_RELATIVE = 4;
         
@@ -90,7 +90,7 @@ public class Constants {
        * (the same direction the CANcoder and WPILib use). The old code achieved this by negating
        * the velocity setpoint. If a wheel spins away from its target, flip this.
        */
-      public static final boolean STEER_MOTOR_INVERTED = true;
+      public static final boolean STEER_MOTOR_INVERTED = false;
 
       public static final double mpsPerRpm = DRIVE_GEAR_RATIO * WHEEL_CIRCUMFERENCE / 60.0;
       public static final double kV_rpm = 0 * mpsPerRpm;  // V per RPM
@@ -98,7 +98,7 @@ public class Constants {
 
       //PIDS
       public static PID STEER_PID = new PID(0.0004,0,0.0001,0.0001);//dont use only use PD and maybe some ks
-      public static PID DRIVE_PID = new PID(0.0003,0.0000001,0.005,0,kV_rpm,kA_rpm,0);//dont use I
+      public static PID DRIVE_PID = new PID(0.0003,0.0000001,0.0005,0,kV_rpm,kA_rpm,0);//dont use I
 
        
       //LEFT FRONT

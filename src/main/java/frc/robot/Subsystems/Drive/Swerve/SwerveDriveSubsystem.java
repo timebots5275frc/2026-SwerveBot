@@ -97,7 +97,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public final SwerveModulePosition[] startingSwerveModulePositions = new SwerveModulePosition[] {leftFrontSwerveModule.getPosition(), rightFrontSwerveModule.getPosition(), rightRearSwerveModule.getPosition(), leftRearSwerveModule.getPosition()};
 
   // Tracks the robot's field position from the gyro heading and wheel distances
-  private final SwerveDriveOdometry m_odometry = new SwerveDriveOdometry(kinematics, this.getHeading(), startingSwerveModulePositions);
+  private final SwerveDriveOdometry m_odometry;
 
   // Most recent module positions fed to odometry (refreshed every loop in updateOdometry())
   SwerveModulePosition[] currentSwerveModulePositions = startingSwerveModulePositions;
@@ -110,6 +110,8 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public SwerveDriveSubsystem(Pigeon2 pigeon2Gyro) {
     this.pigeon2Gyro = pigeon2Gyro;
     flip = false;
+
+    m_odometry = new SwerveDriveOdometry(kinematics, this.getHeading(), startingSwerveModulePositions);
     
     //allow for live pid tuning for drive and steer velocity pids
     SwerveDriveConstants.DRIVE_PID.tunable("Drive PID",leftFrontSwerveModule.getDriveMotor(),leftRearSwerveModule.getDriveMotor(),rightFrontSwerveModule.getDriveMotor(),rightRearSwerveModule.getDriveMotor());
@@ -162,9 +164,12 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     SmartDashboard.putNumber("LRDesiredM/S", swerveModuleStates[3].speedMetersPerSecond);
     SmartDashboard.putNumber("LRRotDeg", swerveModuleStates[3].angle.getDegrees());
 
+
     // If any wheel would exceed the max speed, scale all of them down together
     SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, SwerveDriveConstants.MAX_DRIVE_SPEED);
     SmartDashboard.putBoolean("Field Relative", useFieldRelative);
+
+    
 
     leftFrontSwerveModule.setDesiredState(swerveModuleStates[0], true);
     rightFrontSwerveModule.setDesiredState(swerveModuleStates[1], true);

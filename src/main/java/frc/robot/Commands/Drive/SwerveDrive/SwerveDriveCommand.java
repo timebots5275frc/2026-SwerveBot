@@ -1,5 +1,6 @@
 package frc.robot.Commands.Drive.SwerveDrive;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Subsystems.Drive.Swerve.SwerveDriveSubsystem;
 import frc.robot.Subsystems.Input.Input;
@@ -27,6 +28,10 @@ public class SwerveDriveCommand extends Command {
         zRotation = input.getSquaredScaledDriveTurn();
 
         swerveDriveSubsystem.drive(xSpeed, ySpeed, zRotation, input.getFieldRelative());
+
+        SmartDashboard.putNumber("xSpeed", xSpeed);
+         SmartDashboard.putNumber("ySpeed", ySpeed);
+          SmartDashboard.putNumber("zRotation", zRotation);
     }
     
 }

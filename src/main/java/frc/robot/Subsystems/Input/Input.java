@@ -8,6 +8,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ControllerConstants;
 import frc.robot.CustomTypes.Math.Vector2;
@@ -45,7 +46,7 @@ public class Input extends SubsystemBase {
 
   private boolean usingJoystick = true;
 
-  private boolean fieldRelative = true;
+  private boolean fieldRelative = false;
 
   /**
    * Creates the input subsystem.
@@ -67,6 +68,8 @@ public class Input extends SubsystemBase {
   public void periodic() {
     readJoystick();
     readController();
+
+    SmartDashboard.putBoolean("fieldRelative", fieldRelative);
 
     // Joystick wins if both are active at once; otherwise stay on the last active device.
     if (hasJoystickInput()) {
