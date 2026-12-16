@@ -14,6 +14,13 @@ public class Constants {
       * this is where button ID contstants should be defined
       */
     public static final class ButtonConstants{
+
+        public static final int QUASI_FORWARD = 2;
+        public static final int QUASI_REVERSE = 3;
+        public static final int DYNAMIC_FORWARD = 5;
+        public static final int DYNAMIC_REVERSE = 6;
+
+        public static final int TOGGLE_FIELD_RELATIVE = 4;
         
     }
 
@@ -46,19 +53,19 @@ public class Constants {
       // 12.375 for 30" side (side)
       //+x forward, +y left,  //TODO:find measurements
       public static final SwerveModuleLocations Robot2026SwerveLocations = new SwerveModuleLocations(
-        11.875  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
-        12.375  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
-        11.875   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
-        -12.375 * MathConstants.INCH_TO_METER,   // RIGHT_FRONT_WHEEL_Y
-        -11.875  * MathConstants.INCH_TO_METER, // RIGHT_REAR_WHEEL_X
-        -12.375 * MathConstants.INCH_TO_METER,   // RIGHT_REAR_WHEEL_Y
-        -11.875  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
-        11.375  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
+        10.5  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
+        10.5  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
+        10.5   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
+        -10.5 * MathConstants.INCH_TO_METER,   // RIGHT_FRONT_WHEEL_Y
+        -10.5  * MathConstants.INCH_TO_METER, // RIGHT_REAR_WHEEL_X
+        -10.5 * MathConstants.INCH_TO_METER,   // RIGHT_REAR_WHEEL_Y
+        -10.5  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
+        10.5  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
       ); 
       
       public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2026SwerveLocations;
 
-      public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98 //TODO: measure wheel radius
+      public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98 
       public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution 
       public static final double MAX_DRIVE_SPEED = 5.5; // meters/second
       public static final double MAX_STEER_RATE = .5; // rotations/second of a wheel for steer.
@@ -66,10 +73,8 @@ public class Constants {
 
       public static final double CONTROLLER_TWIST_RATE = 2; // constant turn rate for using controller
 
-      public static final int PIGEON_2_ID = 9; 
-
-      public static final double DRIVE_GEAR_RATIO = 1.0/5.9;//.169; //TODO: measure gear ratio
-      public static final double STEER_GEAR_RATIO = .05333333333;
+      public static final double DRIVE_GEAR_RATIO = 1.0/8.16;//.169; //TODO: measure gear ratio
+      public static final double STEER_GEAR_RATIO = 1.0/8.53; // amount of times the wheel rotates when the motor turns once
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
       public static final double AUTO_ODOMETRY_DRIVE_MAX_SPEED = 2;
@@ -97,23 +102,23 @@ public class Constants {
 
        
       //LEFT FRONT
-      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(10, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(11, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
-      public static final int LEFT_FRONT_STEER_ENCODER_ID = 12;
+      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(1, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(2, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int LEFT_FRONT_STEER_ENCODER_ID = 10;
 
       //LEFT REAR
-      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(20, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(21, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
-      public static final int LEFT_REAR_STEER_ENCODER_ID = 22;
+      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(4, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(3, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int LEFT_REAR_STEER_ENCODER_ID = 11;
       //RIGHT FRONT
-      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(30, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(31, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
-      public static final int RIGHT_FRONT_STEER_ENCODER_ID = 32;
+      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(6, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(5, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int RIGHT_FRONT_STEER_ENCODER_ID = 12;
 
       //RIGHT REAR
-      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(40, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(41, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
-      public static final int RIGHT_REAR_STEER_ENCODER_ID = 42;
+      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(7, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(8, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int RIGHT_REAR_STEER_ENCODER_ID = 13;
      
     }
 
