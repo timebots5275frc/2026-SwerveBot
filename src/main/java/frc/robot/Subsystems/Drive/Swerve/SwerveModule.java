@@ -179,11 +179,29 @@ public class SwerveModule {
      * Returns the required motor RPM from the desired wheel speed in meters/second.
      *
      * @param speedMetersPerSecond desired wheel speed
-     * @return RPM of the drive motor (negated to account for the direction flip from the gearing)
+     * @return RPM of the drive motor 
      */
     public double driveRpmFromSpeed(double speedMetersPerSecond) {
         double rpm = speedMetersPerSecond * 60.0 / SwerveDriveConstants.WHEEL_CIRCUMFERENCE / SwerveDriveConstants.DRIVE_GEAR_RATIO;
-        return -rpm; // rotation flip from gear count
+        
+        switch (name) {
+            case "LF":
+                return rpm;
+                
+            case "RF":
+                return -rpm;
+                
+            case "LR":
+                return rpm;
+                
+            case "RR":
+                return -rpm;
+                
+        
+            default:
+                return rpm;
+        }
+        
     }
 
     /**
