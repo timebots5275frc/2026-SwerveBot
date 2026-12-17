@@ -53,14 +53,14 @@ public class Constants {
       // 12.375 for 30" side (side)
       //+x forward, +y left,  //TODO:find measurements
       public static final SwerveModuleLocations Robot2026SwerveLocations = new SwerveModuleLocations(
-        10.5  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
-        10.5  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
-        10.5   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
-        -10.5 * MathConstants.INCH_TO_METER,   // RIGHT_FRONT_WHEEL_Y
-        -10.5  * MathConstants.INCH_TO_METER, // RIGHT_REAR_WHEEL_X
-        -10.5 * MathConstants.INCH_TO_METER,   // RIGHT_REAR_WHEEL_Y
-        -10.5  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
-        10.5  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
+        21.5/2.0  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
+        21.5/2.0  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
+        21.5/2.0   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
+        -21.5/2.0 * MathConstants.INCH_TO_METER,   // RIGHT_FRONT_WHEEL_Y
+        -21.5/2.0  * MathConstants.INCH_TO_METER, // RIGHT_REAR_WHEEL_X
+        -21.5/2.0 * MathConstants.INCH_TO_METER,   // RIGHT_REAR_WHEEL_Y
+        -21.5/2.0  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
+        21.5/2.0  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
       ); 
       
       public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2026SwerveLocations;
@@ -73,8 +73,8 @@ public class Constants {
 
       public static final double CONTROLLER_TWIST_RATE = 2; // constant turn rate for using controller
 
-      public static final double DRIVE_GEAR_RATIO = 1.0/8.16;//.169; //TODO: measure gear ratio
-      public static final double STEER_GEAR_RATIO = 1.0/8.53; // amount of times the wheel rotates when the motor turns once
+      public static final double DRIVE_GEAR_RATIO = (14.0 / 50.0) * (28.0 / 16.0) * (15.0 / 60.0);//.169; //TODO: measure gear ratio
+      public static final double STEER_GEAR_RATIO = (15.0 / 32.0) * (10.0 / 40.0); // amount of times the wheel rotates when the motor turns once
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
       public static final double AUTO_ODOMETRY_DRIVE_MAX_SPEED = 2;
@@ -98,7 +98,7 @@ public class Constants {
 
       //PIDS
       public static PID STEER_PID = new PID(0.0004,0,0.0001,0.0001);//dont use only use PD and maybe some ks
-      public static PID DRIVE_PID = new PID(0.0003,0.0000001,0.0005,0,kV_rpm,kA_rpm,0);//dont use I
+      public static PID DRIVE_PID = new PID(0.00008,0,0,0.0001,kV_rpm,kA_rpm,0);//dont use I
 
        
       //LEFT FRONT
