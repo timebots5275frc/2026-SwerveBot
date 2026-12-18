@@ -74,7 +74,7 @@ public class Constants {
       public static final double CONTROLLER_TWIST_RATE = 2; // constant turn rate for using controller
 
       public static final double DRIVE_GEAR_RATIO = (14.0 / 50.0) * (28.0 / 16.0) * (15.0 / 60.0);//.169; //TODO: measure gear ratio
-      public static final double STEER_GEAR_RATIO = (15.0 / 32.0) * (10.0 / 40.0); // amount of times the wheel rotates when the motor turns once
+      public static final double STEER_GEAR_RATIO = 1.0/12.8; // amount of times the wheel rotates when the motor turns once   (15.0 / 32.0) * (10.0 / 40.0)
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
       public static final double AUTO_ODOMETRY_DRIVE_MAX_SPEED = 2;
@@ -97,27 +97,27 @@ public class Constants {
       public static final double kA_rpm = 0 * mpsPerRpm; // V per RPM/s
 
       //PIDS
-      public static PID STEER_PID = new PID(0.0004,0,0.0001,0.0001);//dont use only use PD and maybe some ks
+      public static PID STEER_PID = new PID(0.012,0,0.0001,0.0001);//dont use only use PD and maybe some ks
       public static PID DRIVE_PID = new PID(0.00008,0,0,0.0001,kV_rpm,kA_rpm,0);//dont use I
 
        
       //LEFT FRONT
-      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(1, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(2, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(2, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(1, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int LEFT_FRONT_STEER_ENCODER_ID = 10;
 
       //LEFT REAR
-      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(4, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(3, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(3, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(4, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int LEFT_REAR_STEER_ENCODER_ID = 11;
       //RIGHT FRONT
-      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(6, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(5, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(5, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(6, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int RIGHT_FRONT_STEER_ENCODER_ID = 12;
 
       //RIGHT REAR
-      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(7, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(8, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(8, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(7, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int RIGHT_REAR_STEER_ENCODER_ID = 13;
      
     }

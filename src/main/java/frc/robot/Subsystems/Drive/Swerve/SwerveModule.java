@@ -107,7 +107,7 @@ public class SwerveModule {
      * -180..180 degrees (the encoder itself keeps counting past +/-180).
      */
     private Rotation2d getSteerAngle() {
-        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
+        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerMotor.getAbsoluteEncoder().getPosition(), -180, 180));
     }
 
     /**
@@ -167,7 +167,12 @@ public class SwerveModule {
             SmartDashboard.putNumber(name + " DriveMotorRpmCommand", driveMotorRpm);
             SmartDashboard.putNumber(name + " DriveMotorSpeed", driveSpeed);
             SmartDashboard.putNumber(name + " SteerTargetDeg", state.angle.getDegrees());
-            SmartDashboard.putNumber(name + " SteerActualDeg", currentAngle.getDegrees());
+            SmartDashboard.putNumber(name + " MaxSteerDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
+             SmartDashboard.putNumber(name + " AbsoluteSteerDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
+            SmartDashboard.putNumber(name + " Absolute Pos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
+             SmartDashboard.putNumber(name + " SteerTargetRot", state.angle.getRotations());
+             SmartDashboard.putNumber(name + " DesiredState",desiredState.angle.getDegrees());
+            
         }
 
         driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);
@@ -186,20 +191,20 @@ public class SwerveModule {
         
         switch (name) {
             case "LF":
-                return rpm;
+                return -rpm;
                 
             case "RF":
                 return -rpm;
                 
             case "LR":
-                return rpm;
+                return -rpm;
                 
             case "RR":
                 return -rpm;
                 
         
             default:
-                return rpm;
+                return -rpm;
         }
         
     }
