@@ -51,7 +51,7 @@ public class Constants {
       // Final Robot Constants
       // 11.875 for 29" side (front)
       // 12.375 for 30" side (side)
-      //+x forward, +y left,  //TODO:find measurements
+      //+x forward, +y left,  
       public static final SwerveModuleLocations Robot2026SwerveLocations = new SwerveModuleLocations(
         21.5/2.0  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
         21.5/2.0  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
@@ -73,8 +73,8 @@ public class Constants {
 
       public static final double CONTROLLER_TWIST_RATE = 2; // constant turn rate for using controller
 
-      public static final double DRIVE_GEAR_RATIO = (14.0 / 50.0) * (28.0 / 16.0) * (15.0 / 60.0);//.169; //TODO: measure gear ratio
-      public static final double STEER_GEAR_RATIO = 1.0/12.8; // amount of times the wheel rotates when the motor turns once   (15.0 / 32.0) * (10.0 / 40.0)
+      public static final double DRIVE_GEAR_RATIO = (14.0 / 50.0) * (28.0 / 16.0) * (15.0 / 60.0);//.169; 
+      public static final double STEER_GEAR_RATIO = (15/32)*(10/40); // amount of times the wheel rotates when the motor turns once   (15.0 / 32.0) * (10.0 / 40.0)
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
       public static final double AUTO_ODOMETRY_DRIVE_MAX_SPEED = 2;
