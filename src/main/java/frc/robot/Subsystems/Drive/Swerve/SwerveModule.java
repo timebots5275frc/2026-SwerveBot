@@ -164,19 +164,19 @@ public class SwerveModule {
         if (logValues) {
             //Drive
             double driveSpeed = driveMotor.getEncoder().getVelocity();
-            SmartDashboard.putNumber(name + " DriveSpeedMetersPerSecond", state.speedMetersPerSecond);
-            SmartDashboard.putNumber(name + " DriveMotorRpmCommand", driveMotorRpm);
-            SmartDashboard.putNumber(name + " DriveMotorSpeed", driveSpeed);
+            SmartDashboard.putNumber("Swerve/" + name + "/DriveSpeedMetersPerSecond", state.speedMetersPerSecond);
+            SmartDashboard.putNumber("Swerve/" + name + "/DriveMotorRpmCommand", driveMotorRpm);
+            SmartDashboard.putNumber("Swerve/" + name + "/DriveMotorSpeed", driveSpeed);
             //Steer
                 //Target
-            SmartDashboard.putNumber(name + " SteerTargetDeg", state.angle.getDegrees());
-            SmartDashboard.putNumber(name + " SteerTargetRot", state.angle.getRotations());
-            SmartDashboard.putNumber(name + " SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerTargetDeg", state.angle.getDegrees());
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerTargetRot", state.angle.getRotations());
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
                 //SparkMax Encoder
-            SmartDashboard.putNumber(name + " SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
                 //CANcoder
-            SmartDashboard.putNumber(name + " SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
-            SmartDashboard.putNumber(name + " SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
         }
 
         driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);

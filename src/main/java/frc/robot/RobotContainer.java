@@ -110,10 +110,10 @@ public class RobotContainer {
     new JoystickButton(xboxController, XboxController.Button.kY.value).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
     new JoystickButton(xboxController, XboxController.Button.kX.value).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
 
-    new JoystickButton(xboxController, ButtonConstants.QUASI_FORWARD).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
-    new JoystickButton(xboxController, ButtonConstants.QUASI_REVERSE).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-    new JoystickButton(xboxController, ButtonConstants.DYNAMIC_FORWARD).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
-    new JoystickButton(xboxController, ButtonConstants.DYNAMIC_REVERSE).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
+    new JoystickButton(buttonBoard, ButtonConstants.QUASI_FORWARD).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(buttonBoard, ButtonConstants.QUASI_REVERSE).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    new JoystickButton(buttonBoard, ButtonConstants.DYNAMIC_FORWARD).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(buttonBoard, ButtonConstants.DYNAMIC_REVERSE).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
   }
 
   /**

@@ -20,7 +20,7 @@ public class Constants {
         public static final int DYNAMIC_FORWARD = 6;
         public static final int DYNAMIC_REVERSE = 7;
 
-        public static final int TOGGLE_FIELD_RELATIVE = 4;
+        public static final int TOGGLE_FIELD_RELATIVE = 5;
         
     }
 

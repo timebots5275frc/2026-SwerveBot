@@ -69,7 +69,7 @@ public class Input extends SubsystemBase {
     readJoystick();
     readController();
 
-    SmartDashboard.putBoolean("fieldRelative", fieldRelative);
+    log();
 
     // Joystick wins if both are active at once; otherwise stay on the last active device.
     if (hasJoystickInput()) {
@@ -329,4 +329,11 @@ public class Input extends SubsystemBase {
   /** Turns both rumble motors off. */
   public void stopRumble() { rumbleController(GenericHID.RumbleType.kBothRumble, 0); }
   //#endregion
+
+  private void log() {
+    SmartDashboard.putBoolean("Input/fieldRelative", fieldRelative);
+    SmartDashboard.putNumber("Input/XSpeed", getDriveInput().x);
+    SmartDashboard.putNumber("Input/YSpeed", getDriveInput().y);
+    SmartDashboard.putNumber("Input/ZRotation", getDriveTurn());
+  }
 }
