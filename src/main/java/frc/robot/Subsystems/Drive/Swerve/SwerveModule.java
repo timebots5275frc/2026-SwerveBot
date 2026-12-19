@@ -107,7 +107,7 @@ public class SwerveModule {
      * -180..180 degrees (the encoder itself keeps counting past +/-180).
      */
     private Rotation2d getSteerAngle() {
-        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerMotor.getAbsoluteEncoder().getPosition(), -180, 180));
+        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0, -180, 180));
     }
 
     /**
@@ -162,17 +162,21 @@ public class SwerveModule {
         double driveMotorRpm = driveRpmFromSpeed(state.speedMetersPerSecond);
 
         if (logValues) {
+            //Drive
             double driveSpeed = driveMotor.getEncoder().getVelocity();
             SmartDashboard.putNumber(name + " DriveSpeedMetersPerSecond", state.speedMetersPerSecond);
             SmartDashboard.putNumber(name + " DriveMotorRpmCommand", driveMotorRpm);
             SmartDashboard.putNumber(name + " DriveMotorSpeed", driveSpeed);
+            //Steer
+                //Target
             SmartDashboard.putNumber(name + " SteerTargetDeg", state.angle.getDegrees());
-            SmartDashboard.putNumber(name + " MaxSteerDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
-             SmartDashboard.putNumber(name + " AbsoluteSteerDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
-            SmartDashboard.putNumber(name + " Absolute Pos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
-             SmartDashboard.putNumber(name + " SteerTargetRot", state.angle.getRotations());
-             SmartDashboard.putNumber(name + " DesiredState",desiredState.angle.getDegrees());
-            
+            SmartDashboard.putNumber(name + " SteerTargetRot", state.angle.getRotations());
+            SmartDashboard.putNumber(name + " SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
+                //SparkMax Encoder
+            SmartDashboard.putNumber(name + " SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
+                //CANcoder
+            SmartDashboard.putNumber(name + " SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
+            SmartDashboard.putNumber(name + " SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
         }
 
         driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);
@@ -188,24 +192,24 @@ public class SwerveModule {
      */
     public double driveRpmFromSpeed(double speedMetersPerSecond) {
         double rpm = speedMetersPerSecond * 60.0 / SwerveDriveConstants.WHEEL_CIRCUMFERENCE / SwerveDriveConstants.DRIVE_GEAR_RATIO;
+        return -rpm;
+        // switch (name) {
+        //     case "LF":
+        //         return -rpm;
+                
+        //     case "RF":
+        //         return -rpm;
+                
+        //     case "LR":
+        //         return -rpm;
+                
+        //     case "RR":
+        //         return -rpm;
+                
         
-        switch (name) {
-            case "LF":
-                return -rpm;
-                
-            case "RF":
-                return -rpm;
-                
-            case "LR":
-                return -rpm;
-                
-            case "RR":
-                return -rpm;
-                
-        
-            default:
-                return -rpm;
-        }
+        //     default:
+        //         return -rpm;
+        // }
         
     }
 

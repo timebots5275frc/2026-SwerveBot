@@ -116,6 +116,10 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     //allow for live pid tuning for drive and steer velocity pids
     SwerveDriveConstants.DRIVE_PID.tunable("Drive PID",leftFrontSwerveModule.getDriveMotor(),leftRearSwerveModule.getDriveMotor(),rightFrontSwerveModule.getDriveMotor(),rightRearSwerveModule.getDriveMotor());
     SwerveDriveConstants.STEER_PID.tunable("Steer Velocity PID", leftFrontSwerveModule.getSteerMotor(),leftRearSwerveModule.getSteerMotor(),rightFrontSwerveModule.getSteerMotor(),rightRearSwerveModule.getSteerMotor());
+    
+    //reset pigeon and odometry to 0 at startup
+    resetPigeon();
+    resetOdometry();
   }
 
   /** Runs every loop: updates odometry and publishes the heading, positions, and pose. */
