@@ -105,7 +105,7 @@ public class SwerveModule {
      * -180..180 degrees (the encoder itself keeps counting past +/-180).
      */
     private Rotation2d getSteerAngle() {
-        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0, -180, 180));
+        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
     }
 
     /**
