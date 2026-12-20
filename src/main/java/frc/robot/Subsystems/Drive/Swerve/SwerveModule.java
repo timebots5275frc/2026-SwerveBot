@@ -16,7 +16,7 @@ import frc.robot.CustomTypes.Helpers;
 import frc.robot.CustomTypes.MotorData;
 
 /**
- * One swerve module: a drive motor (SPARK Flex), a steer motor (SPARK MAX), and a
+ * One swerve module: a drive motor (SPARK MAX), a steer motor (SPARK MAX), and a
  * CANcoder that measures the wheel's absolute steering angle.
  *
  * <p>Control structure:
@@ -25,7 +25,7 @@ import frc.robot.CustomTypes.MotorData;
  *       the steer motor's built-in encoder converted to wheel degrees. The CANcoder is read
  *       once at startup (and on {@link #resyncSteerEncoder()}) to seed that encoder with the
  *       wheel's true angle. Position wrapping makes the SPARK take the shortest way around.</li>
- *   <li><b>Driving:</b> a single velocity PID on the SPARK Flex
+ *   <li><b>Driving:</b> a single velocity PID on the SPARK MAX
  *       ({@link #driveMotorController}), fed with the motor RPM that corresponds to
  *       the desired wheel speed.</li>
  * </ul>
