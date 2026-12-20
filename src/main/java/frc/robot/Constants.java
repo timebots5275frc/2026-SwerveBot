@@ -1,10 +1,5 @@
 package frc.robot;
 
-import java.util.List;
-
-import edu.wpi.first.apriltag.AprilTag;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import frc.robot.CustomTypes.MotorData;
 import frc.robot.CustomTypes.PID;
@@ -12,15 +7,7 @@ import frc.robot.Subsystems.Drive.Swerve.SwerveModuleLocations;
 
 public class Constants {
 
-  //#region Intake Constants
-    /*
-      * where all constants for the Intake Subsystem should be defined
-      */
-    public static final class IntakeConstants{
-      public static final MotorData MOTOR_1_DATA = new MotorData(1,35,60,new PID(0,0,0));
-      public static final MotorData MOTOR_2_DATA = new MotorData(2,35,60,new PID(0,0,0));
-      public static final int INTAKE_SPEED = 2500;
-    }
+  
 
     public static final class PigeonConstants{
       public static final int PIGEON_2_ID = 6;
@@ -31,7 +18,18 @@ public class Constants {
       * this is where button ID contstants should be defined
       */
     public static final class ButtonConstants{
+
+        public static final int QUASI_FORWARD = 3;
+        public static final int QUASI_REVERSE = 4;
+        public static final int DYNAMIC_FORWARD = 6;
+        public static final int DYNAMIC_REVERSE = 7;
+
+        public static final int TOGGLE_FIELD_RELATIVE = 5;
         
+    }
+
+    public static final class PigeonConstants{
+        public static final int PIGEON_2_ID = 9; 
     }
 
     //#region Controller Constants
@@ -51,40 +49,36 @@ public class Constants {
 
     }
 
+
     //#region Swerve Drive Constants
     public static final class SwerveDriveConstants {
       // Final Robot Constants
       // 11.875 for 29" side (front)
       // 12.375 for 30" side (side)
-      public static final SwerveModuleLocations Robot2025SwerveLocations = new SwerveModuleLocations(
-        11.875  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
-        12.375  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
-        11.875   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
-        -12.375 * MathConstants.INCH_TO_METER,   // RIGHT_FRONT_WHEEL_Y
-        -11.875  * MathConstants.INCH_TO_METER, // RIGHT_REAR_WHEEL_X
-        -12.375 * MathConstants.INCH_TO_METER,   // RIGHT_REAR_WHEEL_Y
-        -11.875  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
-        11.375  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
+      //+x forward, +y left,  
+      public static final SwerveModuleLocations Robot2026SwerveLocations = new SwerveModuleLocations(
+        21.5/2.0  * MathConstants.INCH_TO_METER, // LEFT_FRONT_WHEEL_X
+        21.5/2.0  * MathConstants.INCH_TO_METER,   // LEFT_FRONT_WHEEL_Y
+        21.5/2.0   * MathConstants.INCH_TO_METER, // RIGHT_FRONT_WHEEL_X
+        -21.5/2.0 * MathConstants.INCH_TO_METER,   // RIGHT_FRONT_WHEEL_Y
+        -21.5/2.0  * MathConstants.INCH_TO_METER, // RIGHT_REAR_WHEEL_X
+        -21.5/2.0 * MathConstants.INCH_TO_METER,   // RIGHT_REAR_WHEEL_Y
+        -21.5/2.0  * MathConstants.INCH_TO_METER, // LEFT_REAR_WHEEL_X
+        21.5/2.0  * MathConstants.INCH_TO_METER    // LEFT_REAR_WHEEL_Y
       ); 
-      // in case the autofill doesnt show, the can ids go as follows.
-      // L/R F/B D/S M for left/right front/back drive/steer motor. it goes in order of lf,rf,lr,rr with drive first 
-  
       
-      
-      public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2025SwerveLocations;
+      public static final SwerveModuleLocations ROBOT_SWERVE_LOCATIONS = Robot2026SwerveLocations;
 
-      public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98
-      public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution
+      public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98 
+      public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution 
       public static final double MAX_DRIVE_SPEED = 5.5; // meters/second
       public static final double MAX_STEER_RATE = .5; // rotations/second of a wheel for steer.
       public static final double MAX_TWIST_RATE = .6 * 2.0 * Math.PI; // radians/second of the robot rotation.
 
       public static final double CONTROLLER_TWIST_RATE = 2; // constant turn rate for using controller
 
-      public static final int PIGEON_2_ID = 9; 
-
-      public static final double DRIVE_GEAR_RATIO = 1.0/5.9;//.169;
-      public static final double STEER_GEAR_RATIO = .05333333333;
+      public static final double DRIVE_GEAR_RATIO = (14.0 / 50.0) * (28.0 / 16.0) * (15.0 / 60.0);//.169; 
+      public static final double STEER_GEAR_RATIO = (15.0/32.0)*(10.0/40.0); // amount of times the wheel rotates when the motor turns once   (15.0 / 32.0) * (10.0 / 40.0)
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
       public static final double AUTO_ODOMETRY_DRIVE_MAX_SPEED = 2;
@@ -95,30 +89,40 @@ public class Constants {
       public static final int DRIVE_FREE_LIMIT = 45; 
       public static final int DRIVE_STALL_LIMIT = 60; 
 
+      /**
+       * Inverts the steer motor so that positive motor motion = counter-clockwise wheel rotation
+       * (the same direction the CANcoder and WPILib use). The old code achieved this by negating
+       * the velocity setpoint. If a wheel spins away from its target, flip this.
+       */
+      public static final boolean STEER_MOTOR_INVERTED = false;
+
+      public static final double mpsPerRpm = DRIVE_GEAR_RATIO * WHEEL_CIRCUMFERENCE / 60.0;
+      public static final double kV_rpm = 0 * mpsPerRpm;  // V per RPM
+      public static final double kA_rpm = 0 * mpsPerRpm; // V per RPM/s
+
       //PIDS
-      public static PID STEER_VELOCITY_PID = new PID(0.0004,0,0.0001,0,0.0001);
-      public static PID STEER_ANGLE_PID = new PID(15, 10, .1);//TODO 15!!!!, 10!!!!, .1!!!!! //TODO: find out how to live PID tune this
-      public static PID DRIVE_PID = new PID(0.0003,0.0000001,0.005,0,0.0002);
+      public static PID STEER_PID = new PID(0.012,0,0.0001,0.0001);//dont use only use PD and maybe some ks
+      public static PID DRIVE_PID = new PID(0.00008,0,0,0.0001,kV_rpm,kA_rpm,0);//dont use I
 
        
       //LEFT FRONT
-      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(10, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(11, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_VELOCITY_PID);
-      public static final int LEFT_FRONT_STEER_ENCODER_ID = 12;
+      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(2, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(1, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int LEFT_FRONT_STEER_ENCODER_ID = 10;
 
       //LEFT REAR
-      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(20, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(21, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_VELOCITY_PID);
-      public static final int LEFT_REAR_STEER_ENCODER_ID = 22;
+      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(3, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(4, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int LEFT_REAR_STEER_ENCODER_ID = 11;
       //RIGHT FRONT
-      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(30, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(31, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_VELOCITY_PID);
-      public static final int RIGHT_FRONT_STEER_ENCODER_ID = 32;
+      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(5, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(6, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int RIGHT_FRONT_STEER_ENCODER_ID = 12;
 
       //RIGHT REAR
-      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(40, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(41, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_VELOCITY_PID);
-      public static final int RIGHT_REAR_STEER_ENCODER_ID = 42;
+      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(8, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(7, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final int RIGHT_REAR_STEER_ENCODER_ID = 13;
      
     }
 
@@ -155,7 +159,6 @@ public class Constants {
       /** Huge theta std dev so the estimator ignores vision rotation and trusts the gyro. shouldn't need to be changed, change if gyro unreliable*/
       public static final double IGNORE_THETA_STD_DEV = 9999999;
 
-
     }
-    //#endregion
+   
 }

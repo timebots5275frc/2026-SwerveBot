@@ -6,7 +6,7 @@ package frc.robot;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 
-import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.XboxController;
@@ -17,10 +17,14 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.ButtonConstants;
 import frc.robot.Constants.InputConstants;
 import frc.robot.Constants.PigeonConstants;
 import frc.robot.Commands.Drive.SwerveDrive.SwerveDriveCommand;
+
 import frc.robot.Subsystems.Drive.Swerve.SwerveDriveSubsystem;
+import frc.robot.Subsystems.GlobalPose.SwerveGlobalRobotPoseEstimatorSubsystem;
 import frc.robot.Subsystems.Input.Input;
 import frc.robot.Subsystems.Vision.VisionSubsystem;
 
@@ -33,18 +37,20 @@ import frc.robot.Subsystems.Vision.VisionSubsystem;
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
 
-  
-  SwerveDriveSubsystem swerveDrive;
-  VisionSubsystem visionSubsystem;
+
+
+  //VisionSubsystem visionSubsystem;
   SwerveDriveSubsystem swerveDriveSubsystem;
 
-  
+ 
   
   Pigeon2 gyro;
   Joystick joystick;
   XboxController xboxController;
   GenericHID buttonBoard;
   Input input;
+
+  //SwerveGlobalRobotPoseEstimatorSubsystem swerveGlobalRobotPoseEstimatorSubsystem;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer(SendableChooser<Command> autonChooser) {
@@ -60,8 +66,10 @@ public class RobotContainer {
 
 
     swerveDriveSubsystem = new SwerveDriveSubsystem(gyro);
-    visionSubsystem = new VisionSubsystem(gyro);
-
+    
+   // visionSubsystem = new VisionSubsystem(gyro);
+    
+    //swerveGlobalRobotPoseEstimatorSubsystem = new SwerveGlobalRobotPoseEstimatorSubsystem(visionSubsystem, gyro, swerveDriveSubsystem.getKinematics(), () -> swerveDriveSubsystem.getModulePositions());
     
     // Configure the trigger bindings
     configureBindings();
@@ -80,21 +88,32 @@ public class RobotContainer {
     //make sure to actually set the button numbers for the button board and xbox controller, the current numbers are just placeholders
     
 
-    
+
     //SWERVE DRIVE
     swerveDriveSubsystem.setDefaultCommand(new SwerveDriveCommand(swerveDriveSubsystem, input));
-    new JoystickButton(buttonBoard,0).toggleOnTrue(Commands.runOnce(() -> input.toggleFieldRelative())); //toggle field relative driving
-
+    new JoystickButton(buttonBoard,ButtonConstants.TOGGLE_FIELD_RELATIVE).onTrue(Commands.runOnce(() -> input.toggleFieldRelative())); //toggle field relative driving
+   
     //XBOX Controller Buttons 
-    new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> input.incrementControllerTranslationSpeed()));
-    new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> input.decrementControllerTranslationSpeed()));
-    new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> input.incrementControllerTwistSpeed()));
-    new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> input.decrementControllerTwistSpeed()));
+    new JoystickButton(xboxController, XboxController.Button.kLeftBumper.value).onTrue(Commands.runOnce(()-> input.incrementControllerTranslationSpeed()));
+    new JoystickButton(xboxController, XboxController.Button.kBack.value).onTrue(Commands.runOnce(()-> input.decrementControllerTranslationSpeed()));
+    new JoystickButton(xboxController, XboxController.Button.kRightBumper.value).onTrue(Commands.runOnce(()-> input.incrementControllerTwistSpeed()));
+    new JoystickButton(xboxController, XboxController.Button.kStart.value).onTrue(Commands.runOnce(()-> input.decrementControllerTwistSpeed()));
 
     //VISION Buttons
-    new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(true)));
-    new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(false)));
+    //new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(false)));
+    //new JoystickButton(xboxController, 1).onTrue(Commands.runOnce(()-> visionSubsystem.setLEDs(true)));
 
+
+    //SysID buttons
+    new JoystickButton(xboxController, XboxController.Button.kA.value).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(xboxController, XboxController.Button.kB.value).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    new JoystickButton(xboxController, XboxController.Button.kY.value).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(xboxController, XboxController.Button.kX.value).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
+
+    new JoystickButton(buttonBoard, ButtonConstants.QUASI_FORWARD).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(buttonBoard, ButtonConstants.QUASI_REVERSE).whileTrue(swerveDriveSubsystem.driveSysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    new JoystickButton(buttonBoard, ButtonConstants.DYNAMIC_FORWARD).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kForward));
+    new JoystickButton(buttonBoard, ButtonConstants.DYNAMIC_REVERSE).whileTrue(swerveDriveSubsystem.driveSysIdDynamic(SysIdRoutine.Direction.kReverse));
   }
 
   /**

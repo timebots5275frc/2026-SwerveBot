@@ -5,6 +5,8 @@ package frc.robot.Subsystems.Drive.Swerve;
 // the WPILib BSD license file in the root directory of this project.
 
 import java.util.List;
+
+
 import com.ctre.phoenix6.hardware.Pigeon2;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -22,8 +24,14 @@ import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.math.trajectory.TrajectoryGenerator;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.SwerveDriveConstants;
+
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 
 import frc.robot.CustomTypes.Math.Vector2;
 
@@ -52,6 +60,10 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   private final SwerveModule rightRearSwerveModule  = new SwerveModule(SwerveDriveConstants.RIGHT_REAR_DRIVE_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_ENCODER_ID,  "RR");
   private final SwerveModule leftRearSwerveModule   = new SwerveModule(SwerveDriveConstants.LEFT_REAR_DRIVE_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_ENCODER_ID,   "LR");
 
+
+  //SYSID -- for drive only; not for steer. use PID and maybe some ks for steer so kA and kV are not needed for steer
+  private final SysIdRoutine driveSysId;
+
   // Gyro: provides the robot heading (yaw)
   Pigeon2 pigeon2Gyro;
 
@@ -62,7 +74,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public final SwerveModulePosition[] startingSwerveModulePositions = new SwerveModulePosition[] {leftFrontSwerveModule.getPosition(), rightFrontSwerveModule.getPosition(), rightRearSwerveModule.getPosition(), leftRearSwerveModule.getPosition()};
 
   // Tracks the robot's field position from the gyro heading and wheel distances
-  private final SwerveDriveOdometry m_odometry = new SwerveDriveOdometry(kinematics, this.getHeading(), startingSwerveModulePositions);
+  private final SwerveDriveOdometry m_odometry;
 
   // Most recent module positions fed to odometry (refreshed every loop in updateOdometry())
   SwerveModulePosition[] currentSwerveModulePositions = startingSwerveModulePositions;
@@ -76,9 +88,42 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     this.pigeon2Gyro = pigeon2Gyro;
     flip = false;
     
+    m_odometry = new SwerveDriveOdometry(kinematics, this.getHeading(), startingSwerveModulePositions);
+    
     //allow for live pid tuning for drive and steer velocity pids
     SwerveDriveConstants.DRIVE_PID.tunable("Drive PID",leftFrontSwerveModule.getDriveMotor(),leftRearSwerveModule.getDriveMotor(),rightFrontSwerveModule.getDriveMotor(),rightRearSwerveModule.getDriveMotor());
-    SwerveDriveConstants.STEER_VELOCITY_PID.tunable("Steer Velocity PID", leftFrontSwerveModule.getSteerMotor(),leftRearSwerveModule.getSteerMotor(),rightFrontSwerveModule.getSteerMotor(),rightRearSwerveModule.getSteerMotor());
+    SwerveDriveConstants.STEER_PID.tunable("Steer position PID", leftFrontSwerveModule.getSteerMotor(),leftRearSwerveModule.getSteerMotor(),rightFrontSwerveModule.getSteerMotor(),rightRearSwerveModule.getSteerMotor());
+    
+    //SYSID
+    driveSysId = new SysIdRoutine(
+    new SysIdRoutine.Config(
+        null,           // ramp rate: 1 V/s
+        Volts.of(4),    // dynamic step voltage
+        null),          // timeout: 10 s
+    new SysIdRoutine.Mechanism(
+        volts -> {
+          double v = volts.in(Volts);
+          leftFrontSwerveModule.holdSteerAtZero();
+          rightFrontSwerveModule.holdSteerAtZero();
+          rightRearSwerveModule.holdSteerAtZero();
+          leftRearSwerveModule.holdSteerAtZero();
+          leftFrontSwerveModule.setDriveVoltage(v);
+          rightFrontSwerveModule.setDriveVoltage(v);
+          rightRearSwerveModule.setDriveVoltage(v);
+          leftRearSwerveModule.setDriveVoltage(v);
+        },
+        log -> {
+          logModule(log, "drive-lf", leftFrontSwerveModule);
+          logModule(log, "drive-rf", rightFrontSwerveModule);
+          logModule(log, "drive-rr", rightRearSwerveModule);
+          logModule(log, "drive-lr", leftRearSwerveModule);
+        },
+        this));
+
+
+    //reset pigeon and odometry to 0 at startup
+    resetPigeon();
+    resetOdometry();
   }
 
   /** Runs every loop: updates odometry and publishes the heading, positions, and pose. */
@@ -86,16 +131,16 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public void periodic() {
     updateOdometry();
 
-    SmartDashboard.putNumber("Heading", getHeading().getDegrees());
-    SmartDashboard.putString("positions", currentSwerveModulePositions[0].distanceMeters + " " + currentSwerveModulePositions[1].distanceMeters + " " + currentSwerveModulePositions[2].distanceMeters + " " + currentSwerveModulePositions[3].distanceMeters + " ");
-    SmartDashboard.putNumber("left front pos", currentSwerveModulePositions[0].distanceMeters);
-    SmartDashboard.putString("Odometry Pos", getOdometryPosition().toString());
-    SmartDashboard.putString("Odometry Rot", m_odometry.getPoseMeters().getRotation().toString());
+    SmartDashboard.putNumber("Swerve/Heading", getHeading().getDegrees());
+    SmartDashboard.putString("Swerve/positions", currentSwerveModulePositions[0].distanceMeters + " " + currentSwerveModulePositions[1].distanceMeters + " " + currentSwerveModulePositions[2].distanceMeters + " " + currentSwerveModulePositions[3].distanceMeters + " ");
+    SmartDashboard.putNumber("Swerve/left front pos", currentSwerveModulePositions[0].distanceMeters);
+    SmartDashboard.putString("Swerve/Odometry Pos", getOdometryPosition().toString());
+    SmartDashboard.putString("Swerve/Odometry Rot", m_odometry.getPoseMeters().getRotation().toString());
     
 
     //Live PID tuning for drive and steer velocity pids
     SwerveDriveConstants.DRIVE_PID.updateLive();
-    SwerveDriveConstants.STEER_VELOCITY_PID.updateLive();
+    SwerveDriveConstants.STEER_PID.updateLive();
   }
 
   //#region Driving
@@ -123,14 +168,11 @@ public class SwerveDriveSubsystem extends SubsystemBase {
     // Convert chassis motion to a speed + angle for each wheel
     SwerveModuleState[] swerveModuleStates = kinematics.toSwerveModuleStates(speeds);
 
-    // Index 3 is the left rear module
-    SmartDashboard.putNumber("LRDesiredM/S", swerveModuleStates[3].speedMetersPerSecond);
-    SmartDashboard.putNumber("LRRotDeg", swerveModuleStates[3].angle.getDegrees());
-
     // If any wheel would exceed the max speed, scale all of them down together
     SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, SwerveDriveConstants.MAX_DRIVE_SPEED);
-    SmartDashboard.putBoolean("Field Relative", useFieldRelative);
+    SmartDashboard.putBoolean("Swerve/Field Relative", useFieldRelative);
 
+    
     leftFrontSwerveModule.setDesiredState(swerveModuleStates[0], true);
     rightFrontSwerveModule.setDesiredState(swerveModuleStates[1], true);
     rightRearSwerveModule.setDesiredState(swerveModuleStates[2], true);
@@ -173,7 +215,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
    *
    * @return a new array with each module's driven distance and steering angle
    */
-  private SwerveModulePosition[] getModulePositions() {
+  public SwerveModulePosition[] getModulePositions() {
     return new SwerveModulePosition[] {
         leftFrontSwerveModule.getPosition(),
         rightFrontSwerveModule.getPosition(),
@@ -267,5 +309,22 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public static Trajectory generateTrajectory(TrajectoryConfig config, List<Pose2d> list) {
     return TrajectoryGenerator.generateTrajectory(list, config);
   }
+
+
+  public SwerveDriveKinematics getKinematics() {
+    return kinematics;
+  }
   //#endregion
+
+  //#region SysID 
+  private static void logModule(edu.wpi.first.wpilibj.sysid.SysIdRoutineLog log, String name, SwerveModule m) {
+    log.motor(name)
+      .voltage(Volts.of(m.getDriveAppliedVoltage()))
+      .linearPosition(Meters.of(m.getPosition().distanceMeters))
+      .linearVelocity(MetersPerSecond.of(m.getState().speedMetersPerSecond));
+  }
+
+  public Command driveSysIdQuasistatic(SysIdRoutine.Direction dir) { return driveSysId.quasistatic(dir); }
+  public Command driveSysIdDynamic(SysIdRoutine.Direction dir)     { return driveSysId.dynamic(dir); }
+
 }

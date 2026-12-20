@@ -1,11 +1,9 @@
 package frc.robot.Subsystems.Drive.Swerve;
 
-import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
-import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkMax;
 
-import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
@@ -23,12 +21,12 @@ import frc.robot.CustomTypes.MotorData;
  *
  * <p>Control structure:
  * <ul>
- *   <li><b>Steering:</b> cascaded control. An angle PID on the roboRIO
- *       ({@link #steerAnglePID}) compares the CANcoder angle to the target angle and
- *       outputs a steer motor RPM. A velocity PID on the SPARK MAX
- *       ({@link #steerMotorVelocityPID}) then holds that RPM.</li>
+ *   <li><b>Steering:</b> a single position PID on the SPARK MAX ({@code kPosition}), using
+ *       the steer motor's built-in encoder converted to wheel degrees. The CANcoder is read
+ *       once at startup (and on {@link #resyncSteerEncoder()}) to seed that encoder with the
+ *       wheel's true angle. Position wrapping makes the SPARK take the shortest way around.</li>
  *   <li><b>Driving:</b> a single velocity PID on the SPARK Flex
- *       ({@link #driveMotorVelocityPID}), fed with the motor RPM that corresponds to
+ *       ({@link #driveMotorController}), fed with the motor RPM that corresponds to
  *       the desired wheel speed.</li>
  * </ul>
  *
@@ -39,7 +37,7 @@ public class SwerveModule {
 
     // ------------------------------------------------------------------ Hardware
 
-    public SparkFlex driveMotor;
+    public SparkMax driveMotor;
     private SparkMax steerMotor;
     private CANcoder steerAngleEncoder; // absolute wheel angle, in rotations
 
@@ -48,16 +46,14 @@ public class SwerveModule {
 
     // ------------------------------------------------------------------ Controllers
 
-    /** Outer steering loop (roboRIO): angle error in degrees -> steer motor RPM. */
-    private PIDController steerAnglePID;
-
-    /** Inner steering loop (SPARK MAX): holds the steer motor RPM requested by the angle PID. */
-    private SparkClosedLoopController steerMotorVelocityPID;
+    /** Steering loop (SPARK MAX): holds a wheel angle in degrees using the built-in encoder. */
+    private SparkClosedLoopController steerMotorPositionController;
 
     /** Drive loop (SPARK Flex): holds the drive motor RPM. */
-    private SparkClosedLoopController driveMotorVelocityPID;
+    private SparkClosedLoopController driveMotorController;
 
     // ------------------------------------------------------------------ Setup
+
 
     /**
      * @param driveMotorData motor configuration (ID, limits, PID) for the drive motor
@@ -72,26 +68,45 @@ public class SwerveModule {
         steerAngleEncoder = new CANcoder(steerEncoderId);
 
         // Drive motor + its onboard closed-loop controller
-        var drive = Helpers.InstantiateFlex(driveMotorData);
+        var drive = Helpers.InstantiateMax(driveMotorData);
         driveMotor = drive.getMotor();
-        driveMotorVelocityPID = drive.getMotorController();
+        driveMotorController = drive.getMotorController();
 
-        // Steer motor + its onboard closed-loop controller
-        var steer = Helpers.InstantiateMax(steerMotorData);
+        // Steer motor + its onboard closed-loop controller, configured for position control in
+        // WHEEL DEGREES. STEER_GEAR_RATIO is wheel rotations per motor rotation (like DRIVE_GEAR_RATIO),
+        // so degrees per motor rotation = 360 * ratio. Gains come from steerMotorData's PID.
+        var steer = Helpers.InstantiateMaxPosition(
+            steerMotorData,
+            360.0 * SwerveDriveConstants.STEER_GEAR_RATIO,
+            SwerveDriveConstants.STEER_MOTOR_INVERTED,
+            -180, 180);
         steerMotor = steer.getMotor();
-        steerMotorVelocityPID = steer.getMotorController();
+        steerMotorPositionController = steer.getMotorController();
 
-        // Outer steering angle PID. Continuous input lets it take the short way around
-        // the circle (e.g. 179 deg -> -179 deg is a 2 degree move, not 358).
-        steerAnglePID = new PIDController(
-            SwerveDriveConstants.STEER_ANGLE_PID.p,
-            SwerveDriveConstants.STEER_ANGLE_PID.i,
-            SwerveDriveConstants.STEER_ANGLE_PID.d);
-        steerAnglePID.enableContinuousInput(-180, 180);
+        // Wait (briefly) for the CANcoder's first reading, then seed the steer motor's encoder with it.
+        // Without the wait, a not-yet-published reading of 0 would start every wheel misaligned.
+        steerAngleEncoder.getAbsolutePosition().waitForUpdate(0.25);
+        resyncSteerEncoder();
+    }
 
+    /**
+     * Copies the CANcoder's absolute angle into the steer motor's built-in encoder. Runs at
+     * startup. It can also be called while the robot is disabled and sitting still to remove
+     * any drift between the motor encoder and the true wheel angle.
+     */
+    public void resyncSteerEncoder() {
+        steerMotor.getEncoder().setPosition(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0);
     }
 
     // ------------------------------------------------------------------ State
+
+    /**
+     * Returns the wheel's steering angle from the steer motor's built-in encoder, wrapped to
+     * -180..180 degrees (the encoder itself keeps counting past +/-180).
+     */
+    private Rotation2d getSteerAngle() {
+        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0, -180, 180));
+    }
 
     /**
      * Returns the current state of the module.
@@ -100,9 +115,8 @@ public class SwerveModule {
      */
     public SwerveModuleState getState() {
         double driveSpeed = speedFromDriveRpm(driveMotor.getEncoder().getVelocity());
-        double steerAngleRadians = Math.toRadians(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
 
-        return new SwerveModuleState(driveSpeed, new Rotation2d(steerAngleRadians));
+        return new SwerveModuleState(driveSpeed, getSteerAngle());
     }
 
     /**
@@ -110,15 +124,13 @@ public class SwerveModule {
      *
      * <p>The distance is negated to match {@link #speedFromDriveRpm(double)} (the drive
      * direction is flipped by the gearing), so driving backward reduces the distance.
-     * The angle comes straight from the CANcoder, which reports rotations.
      *
      * @return the module's position (signed meters driven + steering angle)
      */
     public SwerveModulePosition getPosition() {
         double distance = -driveMotor.getEncoder().getPosition() * SwerveDriveConstants.DRIVE_GEAR_RATIO * SwerveDriveConstants.WHEEL_CIRCUMFERENCE;
-        Rotation2d angle = Rotation2d.fromRotations(steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
 
-        return new SwerveModulePosition(distance, angle);
+        return new SwerveModulePosition(distance, getSteerAngle());
     }
 
     // ------------------------------------------------------------------ Control
@@ -127,13 +139,11 @@ public class SwerveModule {
      * Sets the desired state for the module.
      *
      * @param desiredState desired wheel speed (m/s) and steering angle
-     * @param logValues    true to publish drive debugging values to SmartDashboard
+     * @param logValues    true to publish debugging values to SmartDashboard
      */
     public void setDesiredState(SwerveModuleState desiredState, boolean logValues) {
 
-        // Current wheel angle from the absolute encoder (rotations -> degrees)
-        double steerAngleDegrees = steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360;
-        Rotation2d currentAngle = Rotation2d.fromDegrees(steerAngleDegrees);
+        Rotation2d currentAngle = getSteerAngle();
 
         // Copy first, because optimize() modifies the object it's called on
         // (callers such as alignWheels() reuse one state object across modules)
@@ -143,22 +153,31 @@ public class SwerveModule {
         // (it may flip the angle by 180 and reverse the wheel speed instead)
         state.optimize(currentAngle);
 
-        // Steering: the output of steerAnglePID becomes the steer motor RPM reference.
-        // The sign is flipped to match the steer motor's direction.
-        double steerMotorRpm = steerAnglePID.calculate(steerAngleDegrees, state.angle.getDegrees());
-        steerMotorVelocityPID.setSetpoint(-steerMotorRpm, ControlType.kVelocity);
+        // Steering: command the wheel angle (degrees) directly. The SPARK runs the position PID.
+        steerMotorPositionController.setSetpoint(state.angle.getDegrees(), SparkMax.ControlType.kPosition);
 
         // Driving: convert wheel speed (m/s) to motor RPM
         double driveMotorRpm = driveRpmFromSpeed(state.speedMetersPerSecond);
 
         if (logValues) {
+            //Drive
             double driveSpeed = driveMotor.getEncoder().getVelocity();
-            SmartDashboard.putNumber(name + " DriveSpeedMetersPerSecond", state.speedMetersPerSecond);
-            SmartDashboard.putNumber(name + " DriveMotorRpmCommand", driveMotorRpm);
-            SmartDashboard.putNumber(name + " DriveMotorSpeed", driveSpeed);
+            SmartDashboard.putNumber("Swerve/" + name + "/DriveSpeedMetersPerSecond", state.speedMetersPerSecond);
+            SmartDashboard.putNumber("Swerve/" + name + "/DriveMotorRpmCommand", driveMotorRpm);
+            SmartDashboard.putNumber("Swerve/" + name + "/DriveMotorSpeed", driveSpeed);
+            //Steer
+                //Target
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerTargetDeg", state.angle.getDegrees());
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerTargetRot", state.angle.getRotations());
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
+                //SparkMax Encoder
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
+                //CANcoder
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
+            SmartDashboard.putNumber("Swerve/" + name + "/SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
         }
 
-        driveMotorVelocityPID.setSetpoint(driveMotorRpm, ControlType.kVelocity);
+        driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);
     }
 
     // ------------------------------------------------------------------ Conversions
@@ -167,11 +186,29 @@ public class SwerveModule {
      * Returns the required motor RPM from the desired wheel speed in meters/second.
      *
      * @param speedMetersPerSecond desired wheel speed
-     * @return RPM of the drive motor (negated to account for the direction flip from the gearing)
+     * @return RPM of the drive motor 
      */
     public double driveRpmFromSpeed(double speedMetersPerSecond) {
         double rpm = speedMetersPerSecond * 60.0 / SwerveDriveConstants.WHEEL_CIRCUMFERENCE / SwerveDriveConstants.DRIVE_GEAR_RATIO;
-        return -rpm; // rotation flip from gear count
+        return -rpm;
+        // switch (name) {
+        //     case "LF":
+        //         return -rpm;
+                
+        //     case "RF":
+        //         return -rpm;
+                
+        //     case "LR":
+        //         return -rpm;
+                
+        //     case "RR":
+        //         return -rpm;
+                
+        
+        //     default:
+        //         return -rpm;
+        // }
+        
     }
 
     /**
@@ -185,12 +222,34 @@ public class SwerveModule {
         return -1 * speedMetersPerSecond; // Rotation reversed due to gears.
     }
 
-
     //#region Getters
-    public SparkFlex getDriveMotor() {
+    public SparkMax getDriveMotor() {
         return driveMotor;
     }
     public SparkMax getSteerMotor() {
         return steerMotor;
     }
+
+
+    //#region sysId-only methods
+
+    /**
+     * SysId only: open-loop voltage to the drive motor. Negated so that a POSITIVE voltage
+     * moves the wheel forward, matching getPosition()/getState(), which already negate
+     * for the gearing.
+     */
+    public void setDriveVoltage(double volts) {
+        driveMotor.setVoltage(-volts);
+    }
+
+    /** SysId only: hold the wheel straight ahead using the normal steer position loop. */
+    public void holdSteerAtZero() {
+        steerMotorPositionController.setSetpoint(0, SparkMax.ControlType.kPosition);
+    }
+
+    /** SysId only: voltage actually applied to the drive motor, sign-corrected like setDriveVoltage(). */
+    public double getDriveAppliedVoltage() {
+        return -driveMotor.getAppliedOutput() * driveMotor.getBusVoltage();
+    }
+    //#endregion    
 }
