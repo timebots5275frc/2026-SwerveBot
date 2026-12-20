@@ -52,7 +52,7 @@ public class SwerveModule {
     /** Drive loop (SPARK Flex): holds the drive motor RPM. */
     private SparkClosedLoopController driveMotorController;
 
-    // ------------------------------------------------------------------ Setup
+    //#region Setup ------------------------------------------------------------------ Setup
 
 
     /**
@@ -133,7 +133,7 @@ public class SwerveModule {
         return new SwerveModulePosition(distance, getSteerAngle());
     }
 
-    // ------------------------------------------------------------------ Control
+    //#region Control ------------------------------------------------------------------ Control
 
     /**
      * Sets the desired state for the module.
@@ -180,7 +180,7 @@ public class SwerveModule {
         driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);
     }
 
-    // ------------------------------------------------------------------ Conversions
+    //#region coversion ------------------------------------------------------------------ Conversions
 
     /**
      * Returns the required motor RPM from the desired wheel speed in meters/second.
@@ -190,25 +190,7 @@ public class SwerveModule {
      */
     public double driveRpmFromSpeed(double speedMetersPerSecond) {
         double rpm = speedMetersPerSecond * 60.0 / SwerveDriveConstants.WHEEL_CIRCUMFERENCE / SwerveDriveConstants.DRIVE_GEAR_RATIO;
-        return -rpm;
-        // switch (name) {
-        //     case "LF":
-        //         return -rpm;
-                
-        //     case "RF":
-        //         return -rpm;
-                
-        //     case "LR":
-        //         return -rpm;
-                
-        //     case "RR":
-        //         return -rpm;
-                
-        
-        //     default:
-        //         return -rpm;
-        // }
-        
+        return -rpm;  
     }
 
     /**
