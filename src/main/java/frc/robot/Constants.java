@@ -6,13 +6,7 @@ import frc.robot.CustomTypes.PID;
 import frc.robot.Subsystems.Drive.Swerve.SwerveModuleLocations;
 
 public class Constants {
-
   
-
-    public static final class PigeonConstants{
-      public static final int PIGEON_2_ID = 6;
-    }
-
     //#region Button Constants
     /*
       * this is where button ID contstants should be defined
