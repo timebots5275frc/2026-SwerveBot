@@ -65,14 +65,16 @@ public class Constants {
 
       public static final double WHEEL_RADIUS = 2.0 * MathConstants.INCH_TO_METER; // meters * 0.98 
       public static final double WHEEL_CIRCUMFERENCE = 2.0 * Math.PI * WHEEL_RADIUS; // meters/revolution 
-      public static final double MAX_DRIVE_SPEED = 5.5; // meters/second
+
+
+      public static final double MAX_DRIVE_SPEED = 0.5; // meters/second
       public static final double MAX_STEER_RATE = .5; // rotations/second of a wheel for steer.
       public static final double MAX_TWIST_RATE = .6 * 2.0 * Math.PI; // radians/second of the robot rotation.
 
       public static final double CONTROLLER_TWIST_RATE = 2; // constant turn rate for using controller
 
       public static final double DRIVE_GEAR_RATIO = (14.0 / 50.0) * (28.0 / 16.0) * (15.0 / 60.0);//.169; 
-      public static final double STEER_GEAR_RATIO = (15.0/32.0)*(10.0/40.0); // amount of times the wheel rotates when the motor turns once   (15.0 / 32.0) * (10.0 / 40.0)
+      public static final double STEER_GEAR_RATIO = 0.078125; //(15.0/32.0)*(10.0/40.0) / (55.0/36.0); //(15.0/32.0)*(10.0/40.0); // 0.78125// amount of times the wheel rotates when the motor turns once 0.78125
 
       public static final double AUTO_ODOMETRY_DRIVE_MIN_SPEED = .1;
       public static final double AUTO_ODOMETRY_DRIVE_MAX_SPEED = 2;
@@ -91,12 +93,14 @@ public class Constants {
       public static final boolean STEER_MOTOR_INVERTED = false;
 
       public static final double mpsPerRpm = DRIVE_GEAR_RATIO * WHEEL_CIRCUMFERENCE / 60.0;
-      public static final double kV_rpm = 0 * mpsPerRpm;  // V per RPM
-      public static final double kA_rpm = 0 * mpsPerRpm; // V per RPM/s
+      public static final double kV_rpm = 3.2281 * mpsPerRpm;  // V per RPM
+      public static final double kA_rpm = 0.37627 * mpsPerRpm; // V per RPM/s
 
       //PIDS
-      public static PID STEER_PID = new PID(0.012,0,0.0001,0.0001);//dont use only use PD and maybe some ks
-      public static PID DRIVE_PID = new PID(0.00008,0,0,0.0001,kV_rpm,kA_rpm,0);//dont use I
+      public static PID STEER_PID = new PID(0.004,0,0.0001,0.0001);//dont use only use PD and maybe some ks //0.012,0,0.0001,0.0001
+
+
+      public static PID DRIVE_PID = new PID(0.00008,0,0,0.1234,3.2281, 0.37627,0);//dont use I  p=0.00008,0,0
 
        
       //LEFT FRONT

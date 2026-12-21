@@ -44,6 +44,8 @@ public class SwerveModule {
     /** Short module name ("LF", "RF", "RR", "LR"), used as a prefix for dashboard keys. */
     private String name;
 
+    private double initialAngle = 0;
+
     // ------------------------------------------------------------------ Controllers
 
     /** Steering loop (SPARK MAX): holds a wheel angle in degrees using the built-in encoder. */
@@ -85,7 +87,7 @@ public class SwerveModule {
 
         // Wait (briefly) for the CANcoder's first reading, then seed the steer motor's encoder with it.
         // Without the wait, a not-yet-published reading of 0 would start every wheel misaligned.
-        steerAngleEncoder.getAbsolutePosition().waitForUpdate(0.25);
+        steerAngleEncoder.getAbsolutePosition().waitForUpdate(1);
         resyncSteerEncoder();
     }
 
@@ -95,7 +97,10 @@ public class SwerveModule {
      * any drift between the motor encoder and the true wheel angle.
      */
     public void resyncSteerEncoder() {
-        steerMotor.getEncoder().setPosition(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0);
+        initialAngle = steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0;
+        SmartDashboard.putNumber("Swerve/" + name +"/InitialAngle",initialAngle);
+        steerMotor.getEncoder().setPosition(initialAngle);
+        SmartDashboard.putNumber("Swerve/" + name +"/SetAngle", steerMotor.getEncoder().getPosition());
     }
 
     // ------------------------------------------------------------------ State
@@ -105,7 +110,7 @@ public class SwerveModule {
      * -180..180 degrees (the encoder itself keeps counting past +/-180).
      */
     private Rotation2d getSteerAngle() {
-        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360.0, -180, 180));
+        return Rotation2d.fromDegrees(MathUtil.inputModulus(steerMotor.getEncoder().getPosition(), -180, 180));
     }
 
     /**

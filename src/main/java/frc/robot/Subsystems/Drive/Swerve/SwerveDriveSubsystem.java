@@ -158,6 +158,7 @@ public class SwerveDriveSubsystem extends SubsystemBase {
   public void drive(double xSpeed, double ySpeed, double rot, boolean fieldRelative) {
     // Field-relative driving can be overridden by the flip toggle (see flipFieldRelative())
     boolean useFieldRelative = fieldRelative && !flip;
+    rot *= -1;
 
     // Field-relative: "forward" is away from the driver station regardless of robot heading.
     // Robot-relative: "forward" is the direction the robot faces.

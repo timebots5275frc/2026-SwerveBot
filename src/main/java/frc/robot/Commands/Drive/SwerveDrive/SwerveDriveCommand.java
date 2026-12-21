@@ -1,7 +1,10 @@
 package frc.robot.Commands.Drive.SwerveDrive;
 
 
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.Constants.SwerveDriveConstants;
 import frc.robot.Subsystems.Drive.Swerve.SwerveDriveSubsystem;
 import frc.robot.Subsystems.Input.Input;
 
@@ -27,7 +30,7 @@ public class SwerveDriveCommand extends Command {
         ySpeed = input.getSquaredScaledDriveInput().y;
         zRotation = input.getSquaredScaledDriveTurn();
 
-        swerveDriveSubsystem.drive(xSpeed, ySpeed, zRotation, input.getFieldRelative());
+        swerveDriveSubsystem.drive(xSpeed * SwerveDriveConstants.MAX_DRIVE_SPEED, ySpeed* SwerveDriveConstants.MAX_DRIVE_SPEED, zRotation * SwerveDriveConstants.MAX_TWIST_RATE, input.getFieldRelative());
     }
     
 }
